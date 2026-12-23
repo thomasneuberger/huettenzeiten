@@ -17,10 +17,10 @@ leave the saved tours unchanged. Tours can be renamed using the configuration pa
 renaming preserves their huts. To add a hut to a tour, enter its positive numeric
 ID; the app retrieves its name from the hut reservation service before saving it.
 
-Run `docker compose up` to start the web app at
-`http://localhost:45678`. The `configuration` named volume persists the storage
-directory across container recreations. Its container path is passed through
-`Configuration__StorageDirectory`.
+Run `docker compose up` to pull the latest image and start the web app at
+`http://localhost:45678`. Compose pulls the image even when it is already cached.
+The `configuration` named volume persists the storage directory across container
+recreations. Its container path is passed through `Configuration__StorageDirectory`.
 
 The web container is published to GitHub Container Registry on pushes to `main`
 and can also be published manually from GitHub Actions. Its image is
