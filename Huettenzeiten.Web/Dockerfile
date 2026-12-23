@@ -2,6 +2,7 @@
 
 # This stage is used when running from VS in fast mode (Default for Debug configuration)
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+ENV Configuration__StorageDirectory=/app/configuration
 RUN mkdir -p /app/configuration && chown "$APP_UID" /app/configuration
 USER $APP_UID
 WORKDIR /app

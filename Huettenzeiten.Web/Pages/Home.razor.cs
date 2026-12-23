@@ -44,7 +44,7 @@ public partial class Home(
 
                 StateHasChanged();
             }
-            catch (Exception ex) when (ex is JSException or IOException or JsonException)
+            catch (Exception ex) when (ex is JSException or IOException or JsonException or OperationCanceledException)
             {
                 logger.LogError(ex, "Failed to load usages for hut '{HutName}' (ID: {HutId})", hut.Name, hut.Id);
                 snackbar.Add($"Die Nutzungsdaten für '{hut.Name}' konnten nicht geladen werden.", Severity.Error);

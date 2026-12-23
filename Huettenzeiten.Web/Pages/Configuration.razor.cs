@@ -228,7 +228,8 @@ public partial class Configuration(
             var tours = await JsonSerializer.DeserializeAsync(stream, TourImportJsonContext.Default.TourArray);
             if (tours is null || tours.Any(tour =>
                     tour is null || tour.Name is null || tour.Huts is null ||
-                    tour.Huts.Any(hut => hut is null || hut.Name is null)))
+                    tour.Huts.Any(hut => hut is null || hut.Name is null)) ||
+                tours.Select(tour => tour.Id).Distinct().Count() != tours.Length)
             {
                 _tourFileMessage = "Die Datei enthält kein gültiges Touren-Array.";
                 return;
@@ -238,14 +239,15 @@ public partial class Configuration(
             {
                 await configurationStorage.SaveTours(tours);
             }
-            catch (JSException)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                _tourFileMessage = "Die Touren konnten nicht im Browser gespeichert werden.";
+                logger.LogError(ex, "Failed to save imported tours");
+                _tourFileMessage = "Die Touren konnten nicht im konfigurierten Speicherverzeichnis gespeichert werden.";
                 return;
             }
 
             _tourFileSeverity = Severity.Success;
-            _tourFileMessage = $"{tours.Length} Tour(en) wurden im Browser gespeichert.";
+            _tourFileMessage = $"{tours.Length} Tour(en) wurden im konfigurierten Speicherverzeichnis gespeichert.";
 
             await LoadTours();
         }
