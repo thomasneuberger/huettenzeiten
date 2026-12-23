@@ -20,7 +20,7 @@
                             @for (var date = _from; date <= _until; date = date.AddDays(1))
                             {
                                 var headerDate = date;
-                                <MudTh>@headerDate.ToString("dddd")</MudTh>
+                                <MudTh>@headerDate.ToString("dddd", CurrentCulture)</MudTh>
                             }
                         </MudTHeadRow>
                         <MudTHeadRow>
@@ -28,7 +28,7 @@
                             @for (var date = _from; date <= _until; date = date.AddDays(1))
                             {
                                 var headerDate = date;
-                                <MudTh>@headerDate</MudTh>
+                                <MudTh>@headerDate.ToString("d", CurrentCulture)</MudTh>
                             }
                         </MudTHeadRow>
                     </HeaderContent>

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Concurrent;
+using System.Globalization;
 using System.Text.Json;
 using Huettenzeiten.Web.Services;
 using HuettenZeiten.Data.Models;
@@ -15,6 +16,8 @@ public partial class Home(
 {
     private readonly DateOnly _from = DateOnly.FromDateTime(DateTime.Today);
     private readonly DateOnly _until = DateOnly.FromDateTime(DateTime.Today.AddYears(1));
+
+    private static CultureInfo CurrentCulture => CultureInfo.GetCultureInfo("de-DE");
 
     private readonly List<Tour> _tours = new();
     private readonly IDictionary<int, IReadOnlyList<HutUsage>> _hutUsages = new ConcurrentDictionary<int, IReadOnlyList<HutUsage>>();
