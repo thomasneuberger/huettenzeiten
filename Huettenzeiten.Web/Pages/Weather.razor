@@ -1,5 +1,6 @@
 ﻿@page "/weather"
-@inject HttpClient Http
+@using System.Text.Json
+@inject IWebHostEnvironment Environment
 
 <PageTitle>Weather</PageTitle>
 
@@ -41,7 +42,8 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        forecasts = await Http.GetFromJsonAsync<WeatherForecast[]>("sample-data/weather.json");
+        await using var stream = Environment.WebRootFileProvider.GetFileInfo("sample-data/weather.json").CreateReadStream();
+        forecasts = await JsonSerializer.DeserializeAsync<WeatherForecast[]>(stream, new JsonSerializerOptions(JsonSerializerDefaults.Web));
     }
 
     public class WeatherForecast

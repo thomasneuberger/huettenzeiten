@@ -17,11 +17,9 @@ public class ConfigurationStorage(IJSRuntime jsRuntime) : IConfigurationStorage
 
     public async Task<IReadOnlyList<Tour>> LoadTours()
     {
-        var json = await jsRuntime.InvokeAsync<string>("localStorage.getItem", ToursStorageKey);
-        if (string.IsNullOrWhiteSpace(json))
-            return Array.Empty<Tour>();
-
-        var tours = JsonSerializer.Deserialize(json, TourImportJsonContext.Default.TourArray);
+        await using var reference = await jsRuntime.InvokeAsync<IJSStreamReference>("configurationStorage.getToursStream", ToursStorageKey);
+        await using var stream = await reference.OpenReadStreamAsync(maxAllowedSize: 40 * 1024 * 1024);
+        var tours = await JsonSerializer.DeserializeAsync(stream, TourImportJsonContext.Default.TourArray);
         return tours ?? Array.Empty<Tour>();
     }
 }

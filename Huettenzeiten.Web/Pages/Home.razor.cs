@@ -28,7 +28,7 @@ public partial class Home(IConfigurationStorage configurationStorage, IHutServic
     {
         foreach (var hut in tour.Huts)
         {
-            var hutUsages = await hutService.GetUsages(hut).ConfigureAwait(false);
+            var hutUsages = await hutService.GetUsages(hut);
             _hutUsages[hut.Id] = hutUsages;
         }
     }
