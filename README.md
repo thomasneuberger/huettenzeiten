@@ -24,5 +24,5 @@ directory across container recreations. Its container path is passed through
 
 The web container is published to GitHub Container Registry on pushes to `main`
 and can also be published manually from GitHub Actions. Its image is
-`ghcr.io/thomasneuberger/huettenzeiten/web`, tagged with `latest` and the full
+`ghcr.io/thomasneuberger/huettenzeiten-web`, tagged with `latest` and the full
 commit SHA. Pulling it requires authentication while the package is private.
