@@ -1,0 +1,56 @@
+﻿@page "/"
+
+<PageTitle>Hüttenzeiten</PageTitle>
+
+<h1>Hüttenzeiten</h1>
+
+<div id="tours">
+    @foreach (var tour in _tours)
+    {
+        <MudCard>
+            <MudCardContent>
+                <h4>@tour.Name</h4>
+                
+                <MudButton OnClick="() => LoadTourUsages(tour)">Aktualisieren</MudButton>
+
+                <MudTable Items="@tour.Huts" Breakpoint="Breakpoint.None" CustomHeader="true">
+                    <HeaderContent>
+                        <MudTHeadRow>
+                            <MudTh>Hütte</MudTh>
+                            @for (var date = _from; date <= _until; date = date.AddDays(1))
+                            {
+                                <MudTh>@date.ToString("dddd")</MudTh>
+                            }
+                        </MudTHeadRow>
+                        <MudTHeadRow>
+                            <MudTh></MudTh>
+                            @for (var date = _from; date <= _until; date = date.AddDays(1))
+                            {
+                                <MudTh>@date</MudTh>
+                            }
+                        </MudTHeadRow>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd>@context.Name</MudTd>
+                        @if (_hutUsages.TryGetValue(context.Id, out var usages))
+                        {
+                            @for (var date = _from; date <= _until; date = date.AddDays(1))
+                            {
+                                var usage = usages.FirstOrDefault(u => u.Date == date);
+                                <MudTd>@((usage is not null && usage.IsOpen) ? usage.FreeBeds : "0")</MudTd>
+                            }
+                        }
+                        else
+                        {
+                            @for (var date = _from; date <= _until; date = date.AddDays(1))
+                            {
+                                <MudTd></MudTd>
+                            }
+                        }
+                    </RowTemplate>
+                    <NoRecordsContent></NoRecordsContent>
+                </MudTable>
+            </MudCardContent>
+        </MudCard>
+    }
+</div>

@@ -1,0 +1,56 @@
+﻿@page "/configuration"
+
+<PageTitle>Hütten-Konfiguration</PageTitle>
+
+<h3>Hütten-Konfiguration</h3>
+
+<div id="hutImportExport">
+    <div class="row">
+        <div class="col">
+            <MudFileUpload T="IBrowserFile" Accept=".json" OnFilesChanged="ValidateTourFileAsync" @ref="_tourFileUpload">
+                <CustomContent Context="upload">
+                    <MudButton Color="Color.Secondary" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.ImportExport" OnClick="upload.OpenFilePickerAsync" Disabled="@_validatingTourFile">Import (überschreibt alle Touren)</MudButton>
+                </CustomContent>
+            </MudFileUpload>
+        </div>
+        <div class="col"><MudButton Color="Color.Secondary" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.ImportExport" OnClick="ExportTourConfiguration">Export</MudButton></div>
+    </div>
+</div>
+
+@if (_tourFileMessage is not null)
+{
+    <MudAlert Severity="@_tourFileSeverity" Class="my-4" role="status">@_tourFileMessage</MudAlert>
+}
+
+<div id="storedTours">
+    <div id="allTourActions">
+        <MudButton Color="Color.Primary" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add" OnClick="@(() => AddTourAsync())">Neue Tour hinzufügen</MudButton>
+    </div>
+    @foreach (var tour in _tours)
+    {
+        <MudCard Class="mb-5">
+            <MudCardContent>
+                <h4>@tour.Name</h4>
+
+                <MudTable Items="@tour.Huts" Breakpoint="Breakpoint.None">
+                    <HeaderContent>
+                        <MudTh>Id</MudTh>
+                        <MudTh>Name</MudTh>
+                        <MudTh></MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd>@context.Id</MudTd>
+                        <MudTd>@context.Name</MudTd>
+                        <MudTd><MudButton Color="Color.Error" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Delete" OnClick="@(() => DeleteHutAsync(tour, context))">Löschen</MudButton></MudTd>
+                    </RowTemplate>
+                    <NoRecordsContent></NoRecordsContent>
+                </MudTable>
+            </MudCardContent>
+            <MudCardActions>
+                <MudButton Color="Color.Primary" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add" OnClick="@(() => AddHutAsync(tour))" Class="mr-5" Disabled="@_addingHut">Hütte hinzufügen</MudButton>
+                <MudButton Color="Color.Error" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Delete" OnClick="@(() => DeleteTourAsync(tour))" Class="mr-5">Tour Löschen</MudButton>
+                <MudButton Color="Color.Primary" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Edit" OnClick="@(() => RenameTourAsync(tour))" Class="mr-5">Tour Umbenennen</MudButton>
+            </MudCardActions>
+        </MudCard>
+    }
+</div>
