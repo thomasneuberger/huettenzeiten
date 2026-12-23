@@ -30,6 +30,12 @@ public partial class Home(
         _tours.AddRange(await configurationStorage.LoadTours());
     }
 
+    private async Task ExportTourConfiguration()
+    {
+        var json = JsonSerializer.Serialize(_tours.ToArray(), TourImportJsonContext.Default.TourArray);
+        await jsRuntime.InvokeVoidAsync("configurationStorage.downloadTours", "tours.json", json);
+    }
+
     private async Task LoadTourUsages(Tour tour)
     {
         foreach (var hut in tour.Huts)

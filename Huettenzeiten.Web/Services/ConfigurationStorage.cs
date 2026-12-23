@@ -44,6 +44,6 @@ public class ConfigurationStorage(IOptions<ConfigurationSettings> configurationO
     }
 }
 
-[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+[JsonSourceGenerationOptions(JsonSerializerDefaults.Web, WriteIndented = true)]
 [JsonSerializable(typeof(Tour[]))]
 internal partial class TourImportJsonContext : JsonSerializerContext;

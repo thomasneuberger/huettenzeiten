@@ -7,7 +7,9 @@ using System.Text.Json;
 
 namespace Huettenzeiten.Web.Pages;
 
-public partial class Configuration(IConfigurationStorage configurationStorage)
+public partial class Configuration(
+    IConfigurationStorage configurationStorage,
+    IJSRuntime jsRuntime)
 {
     private const long MaxTourFileSize = 5 * 1024 * 1024;
     private readonly List<Tour> _tours = new();
@@ -25,6 +27,12 @@ public partial class Configuration(IConfigurationStorage configurationStorage)
     {
         _tours.Clear();
         _tours.AddRange(await configurationStorage.LoadTours());
+    }
+
+    private async Task ExportTourConfiguration()
+    {
+        var json = JsonSerializer.Serialize(_tours.ToArray(), TourImportJsonContext.Default.TourArray);
+        await jsRuntime.InvokeVoidAsync("configurationStorage.downloadTours", "tours.json", json);
     }
 
     private async Task ValidateTourFileAsync(InputFileChangeEventArgs args)
