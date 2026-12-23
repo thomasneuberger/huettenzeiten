@@ -13,7 +13,7 @@
                 
                 <MudButton OnClick="() => LoadTourUsages(tour)">Aktualisieren</MudButton>
 
-                <MudTable Items="@tour.Huts" Breakpoint="Breakpoint.None">
+                <MudTable Items="@tour.Huts" Breakpoint="Breakpoint.None" CustomHeader="true">
                     <HeaderContent>
                         <MudTHeadRow>
                             <MudTh>Hütte</MudTh>
@@ -37,7 +37,7 @@
                             @for (var date = _from; date <= _until; date = date.AddDays(1))
                             {
                                 var usage = usages.FirstOrDefault(u => u.Date == date);
-                                <MudTd>@((usage is not null && usage.IsOpen) ? usage.FreeBeds : string.Empty)</MudTd>
+                                <MudTd>@((usage is not null && usage.IsOpen) ? usage.FreeBeds : "0")</MudTd>
                             }
                         }
                         else

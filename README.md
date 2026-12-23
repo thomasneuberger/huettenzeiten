@@ -5,6 +5,11 @@ The web project is a Blazor interactive server application. Run it with the .NET
 Core host and an active connection for interactive use; offline use is not
 supported. MudBlazor services, providers, styles, and scripts are shared.
 
+`GET /huts/{id}/usages` returns a JSON array of usage entries for the given
+numeric hut ID. Each entry contains `isOpen`, `date`, and `freeBeds`.
+The home page calls this endpoint from the browser to retrieve current data
+from the hut reservation service.
+
 On the configuration page, Import validates a JSON array of tours (up to 5 MiB)
 and replaces the tours stored in the browser's localStorage under
 `huettenzeiten.tours`. Invalid files leave the saved tours unchanged. Existing
