@@ -1,9 +1,6 @@
 services:
   huettenzeiten.web:
-    image: ${DOCKER_REGISTRY-}huettenzeitenweb
-    build:
-      context: .
-      dockerfile: Huettenzeiten.Web/Dockerfile
+    image: ghcr.io/thomasneuberger/huettenzeiten-web:latest
     environment:
       ASPNETCORE_HTTP_PORTS: 8080
       Configuration__StorageDirectory: /app/configuration

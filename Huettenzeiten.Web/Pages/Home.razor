@@ -19,14 +19,16 @@
                             <MudTh>Hütte</MudTh>
                             @for (var date = _from; date <= _until; date = date.AddDays(1))
                             {
-                                <MudTh>@date.ToString("dddd")</MudTh>
+                                var headerDate = date;
+                                <MudTh>@headerDate.ToString("dddd")</MudTh>
                             }
                         </MudTHeadRow>
                         <MudTHeadRow>
                             <MudTh></MudTh>
                             @for (var date = _from; date <= _until; date = date.AddDays(1))
                             {
-                                <MudTh>@date</MudTh>
+                                var headerDate = date;
+                                <MudTh>@headerDate</MudTh>
                             }
                         </MudTHeadRow>
                     </HeaderContent>
