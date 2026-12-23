@@ -11,6 +11,10 @@ The home page calls this endpoint from the browser to retrieve current data
 from the hut reservation service.
 
 On the configuration page, Import validates a JSON array of tours (up to 5 MiB)
-and replaces the tours stored in the browser's localStorage under
-`huettenzeiten.tours`. Invalid files leave the saved tours unchanged. Existing
-browser-stored tours remain available after the migration.
+and replaces the tours stored in the configured storage directory. Invalid files
+leave the saved tours unchanged.
+
+Run `docker compose up --build` to start the web app at
+`http://localhost:45678`. The `configuration` named volume persists the storage
+directory across container recreations. Its container path is passed through
+`Configuration__StorageDirectory`.
