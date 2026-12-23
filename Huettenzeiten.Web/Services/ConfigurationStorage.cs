@@ -1,26 +1,46 @@
-﻿using HuettenZeiten.Data.Models;
-using Microsoft.JSInterop;
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Serialization;
+using HuettenZeiten.Data.Models;
+using Huettenzeiten.Web.Models;
+using Microsoft.Extensions.Options;
+
 
 namespace Huettenzeiten.Web.Services;
 
-public class ConfigurationStorage(IJSRuntime jsRuntime) : IConfigurationStorage
+public class ConfigurationStorage(IOptions<ConfigurationSettings> configurationOptions) : IConfigurationStorage
 {
-    private const string ToursStorageKey = "huettenzeiten.tours";
+    private const string ToursFilename = "tours.json";
+
+    private ConfigurationSettings Settings => configurationOptions.Value;
 
     public async Task SaveTours(IReadOnlyList<Tour> tours)
     {
         var json = JsonSerializer.Serialize(tours.ToArray(), TourImportJsonContext.Default.TourArray);
-        await jsRuntime.InvokeVoidAsync("localStorage.setItem", ToursStorageKey, json);
+        var filename = Path.Combine(GetConfigDirectory().FullName, ToursFilename);
+        await File.WriteAllTextAsync(filename, json);
     }
 
     public async Task<IReadOnlyList<Tour>> LoadTours()
     {
-        await using var reference = await jsRuntime.InvokeAsync<IJSStreamReference>("configurationStorage.getToursStream", ToursStorageKey);
-        await using var stream = await reference.OpenReadStreamAsync(maxAllowedSize: 40 * 1024 * 1024);
+        var filename = Path.Combine(GetConfigDirectory().FullName, ToursFilename);
+        if (!File.Exists(filename))
+        {
+            return Array.Empty<Tour>();
+        }
+
+        await using var stream = File.OpenRead(filename);
         var tours = await JsonSerializer.DeserializeAsync(stream, TourImportJsonContext.Default.TourArray);
         return tours ?? Array.Empty<Tour>();
+    }
+
+    private DirectoryInfo GetConfigDirectory()
+    {
+        if (!Directory.Exists(Settings.StorageDirectory))
+        {
+            Directory.CreateDirectory(Settings.StorageDirectory);
+        }
+
+        return new DirectoryInfo(Settings.StorageDirectory);
     }
 }
 
