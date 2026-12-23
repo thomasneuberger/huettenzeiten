@@ -1,0 +1,48 @@
+﻿@page "/configuration"
+
+<PageTitle>Hütten-Konfiguration</PageTitle>
+
+<h3>Hütten-Konfiguration</h3>
+
+<div id="hutImportExport">
+    <div class="row">
+        <div class="col">
+            <MudFileUpload T="IBrowserFile" Accept=".json" OnFilesChanged="ValidateTourFileAsync" @ref="_tourFileUpload">
+                <CustomContent Context="upload">
+                    <MudButton OnClick="upload.OpenFilePickerAsync" Disabled="@_validatingTourFile">Import</MudButton>
+                </CustomContent>
+            </MudFileUpload>
+        </div>
+        <div class="col"><MudButton>Export</MudButton></div>
+    </div>
+</div>
+
+@if (_tourFileMessage is not null)
+{
+    <MudAlert Severity="@_tourFileSeverity" Class="my-4" role="status">@_tourFileMessage</MudAlert>
+}
+
+<div id="storedTours">
+    @foreach (var tour in _tours)
+    {
+        <MudCard>
+            <MudCardContent>
+                <h4>@tour.Name</h4>
+
+                <MudTable Items="@tour.Huts" Breakpoint="Breakpoint.None">
+                    <HeaderContent>
+                        <MudTh>Id</MudTh>
+                        <MudTh>Name</MudTh>
+                        <MudTh></MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd>@context.Id</MudTd>
+                        <MudTd>@context.Name</MudTd>
+                        <MudTd></MudTd>
+                    </RowTemplate>
+                    <NoRecordsContent></NoRecordsContent>
+                </MudTable>
+            </MudCardContent>
+        </MudCard>
+    }
+</div>
