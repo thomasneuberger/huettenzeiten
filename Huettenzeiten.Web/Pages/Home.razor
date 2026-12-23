@@ -11,7 +11,7 @@
             <MudCardContent>
                 <h4>@tour.Name</h4>
                 
-                <MudButton OnClick="() => LoadTourUsages(tour)">Aktualisieren</MudButton>
+                <MudButton Color="Color.Primary" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh" OnClick="() => LoadTourUsages(tour)">Aktualisieren</MudButton>
 
                 <MudTable Items="@tour.Huts" Breakpoint="Breakpoint.None" CustomHeader="true">
                     <HeaderContent>
