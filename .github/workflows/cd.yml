@@ -18,7 +18,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -27,7 +27,7 @@ jobs:
         id: nbgv
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '9.0.x'
 
@@ -35,7 +35,7 @@ jobs:
         run: dotnet publish HuettenZeiten.Cli/HuettenZeiten.Cli.csproj -c Release -r win-x64 --self-contained -o publish
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.nbgv.outputs.SemVer2 }}
           files: publish/HuettenZeiten.Cli.exe
