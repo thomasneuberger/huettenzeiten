@@ -26,6 +26,18 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapGet("/huts/{id:int}/usages", async (int id, IHutService hutService) =>
     await hutService.GetUsages(new Hut { Id = id, Name = $"#{id}" }));
+app.MapGet("/huts/{id:int}/name", async (int id, IHutService hutService) =>
+{
+    if (id <= 0)
+    {
+        return Results.BadRequest("The hut ID must be positive.");
+    }
+
+    var name = await hutService.GetHutName(id);
+    return string.IsNullOrWhiteSpace(name)
+        ? Results.Problem("The hut name could not be retrieved.", statusCode: StatusCodes.Status502BadGateway)
+        : Results.Ok(name);
+});
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
 await app.RunAsync();

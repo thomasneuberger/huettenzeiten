@@ -1,0 +1,34 @@
+<MudDialog>
+    <DialogContent>
+        <MudTextField T="string" Label="Name der Tour" @bind-Value="_name" Immediate="true" AutoFocus="true" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Abbrechen</MudButton>
+        <MudButton OnClick="Submit" Disabled="@string.IsNullOrWhiteSpace(_name)" Color="Color.Primary">@SubmitText</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance Dialog { get; set; } = null!;
+
+    [Parameter]
+    public string InitialName { get; set; } = string.Empty;
+
+    [Parameter]
+    public string SubmitText { get; set; } = "Hinzufügen";
+
+    private string _name = string.Empty;
+
+    protected override void OnInitialized() => _name = InitialName;
+
+    private void Cancel() => Dialog.Cancel();
+
+    private void Submit()
+    {
+        if (!string.IsNullOrWhiteSpace(_name))
+        {
+            Dialog.Close(DialogResult.Ok(_name.Trim()));
+        }
+    }
+}

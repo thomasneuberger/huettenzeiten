@@ -1,0 +1,28 @@
+<MudDialog>
+    <DialogContent>
+        <MudTextField T="string" Label="Hütten-ID" HelperText="Bitte eine positive ganzzahlige ID eingeben."
+                      @bind-Value="_hutId" Immediate="true" AutoFocus="true" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Abbrechen</MudButton>
+        <MudButton OnClick="Submit" Disabled="@(!IsValidId)" Color="Color.Primary">Hinzufügen</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance Dialog { get; set; } = null!;
+
+    private string _hutId = string.Empty;
+    private bool IsValidId => int.TryParse(_hutId, out var id) && id > 0;
+
+    private void Cancel() => Dialog.Cancel();
+
+    private void Submit()
+    {
+        if (int.TryParse(_hutId, out var id) && id > 0)
+        {
+            Dialog.Close(DialogResult.Ok(id));
+        }
+    }
+}

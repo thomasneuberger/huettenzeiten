@@ -9,12 +9,16 @@ namespace Huettenzeiten.Web.Pages;
 
 public partial class Configuration(
     IConfigurationStorage configurationStorage,
-    IJSRuntime jsRuntime)
+    IJSRuntime jsRuntime,
+    IDialogService dialogService,
+    ISnackbar snackbar,
+    ILogger<Configuration> logger)
 {
     private const long MaxTourFileSize = 5 * 1024 * 1024;
     private readonly List<Tour> _tours = new();
     private MudFileUpload<IBrowserFile>? _tourFileUpload;
     private bool _validatingTourFile;
+    private bool _addingHut;
     private string? _tourFileMessage;
     private Severity _tourFileSeverity;
 
@@ -25,8 +29,172 @@ public partial class Configuration(
 
     private async Task LoadTours()
     {
+        var tours = await configurationStorage.LoadTours();
         _tours.Clear();
-        _tours.AddRange(await configurationStorage.LoadTours());
+        _tours.AddRange(tours);
+    }
+
+    private async Task AddTourAsync()
+    {
+        var options = new DialogOptions
+        {
+            CloseButton = true,
+            MaxWidth = MaxWidth.Small,
+            FullWidth = true
+        };
+        var dialog = await dialogService.ShowAsync<AddTourDialog>("Neue Tour hinzufügen", options);
+        var result = await dialog.Result;
+        if (result is { Canceled: false, Data: string name })
+        {
+            await configurationStorage.AddTour(name);
+            await LoadTours();
+        }
+    }
+
+    private async Task RenameTourAsync(Tour tour)
+    {
+        var parameters = new DialogParameters<AddTourDialog>
+        {
+            { x => x.InitialName, tour.Name },
+            { x => x.SubmitText, "Umbenennen" }
+        };
+        var options = new DialogOptions
+        {
+            CloseButton = true,
+            MaxWidth = MaxWidth.Small,
+            FullWidth = true
+        };
+        var dialog = await dialogService.ShowAsync<AddTourDialog>("Tour umbenennen", parameters, options);
+        var result = await dialog.Result;
+        if (result is not { Canceled: false, Data: string name })
+        {
+            return;
+        }
+
+        try
+        {
+            await configurationStorage.RenameTour(tour.Id, name);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or ArgumentException)
+        {
+            logger.LogError(ex, "Failed to rename tour {TourId}", tour.Id);
+            snackbar.Add("Die Tour konnte nicht umbenannt werden.", Severity.Error);
+            return;
+        }
+
+        try
+        {
+            await LoadTours();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            logger.LogError(ex, "Failed to reload tours after renaming tour {TourId}", tour.Id);
+            snackbar.Add("Die Tour wurde umbenannt, aber die Tourenliste konnte nicht aktualisiert werden.", Severity.Error);
+        }
+    }
+
+    private async Task DeleteTourAsync(Tour tour)
+    {
+        var confirmed = await dialogService.ShowMessageBoxAsync(
+            "Tour löschen",
+            $"Möchten Sie die Tour '{tour.Name}' wirklich löschen?",
+            yesText: "Löschen",
+            cancelText: "Abbrechen");
+
+        if (confirmed is not true)
+        {
+            return;
+        }
+
+        await configurationStorage.RemoveTour(tour.Id);
+        await LoadTours();
+    }
+
+    private async Task DeleteHutAsync(Tour tour, Hut hut)
+    {
+        var confirmed = await dialogService.ShowMessageBoxAsync(
+            "Hütte löschen",
+            $"Möchten Sie die Hütte '{hut.Name}' aus der Tour '{tour.Name}' entfernen?",
+            yesText: "Löschen",
+            cancelText: "Abbrechen");
+
+        if (confirmed is not true)
+        {
+            return;
+        }
+
+        try
+        {
+            await configurationStorage.RemoveHut(tour.Id, hut.Id, hut.Name);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
+        {
+            logger.LogError(ex, "Failed to remove hut {HutId} from tour {TourId}", hut.Id, tour.Id);
+            snackbar.Add("Die Hütte konnte nicht aus der Tour entfernt werden.", Severity.Error);
+            return;
+        }
+
+        try
+        {
+            await LoadTours();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            logger.LogError(ex, "Failed to reload tours after removing hut {HutId} from tour {TourId}", hut.Id, tour.Id);
+            snackbar.Add("Die Hütte wurde entfernt, aber die Tourenliste konnte nicht aktualisiert werden.", Severity.Error);
+        }
+    }
+
+    private async Task AddHutAsync(Tour tour)
+    {
+        if (_addingHut)
+        {
+            return;
+        }
+
+        _addingHut = true;
+        try
+        {
+            var options = new DialogOptions
+            {
+                CloseButton = true,
+                MaxWidth = MaxWidth.Small,
+                FullWidth = true
+            };
+            var dialog = await dialogService.ShowAsync<AddHutDialog>("Hütte hinzufügen", options);
+            var result = await dialog.Result;
+            if (result is not { Canceled: false, Data: int hutId })
+            {
+                return;
+            }
+
+            string? hutName;
+            try
+            {
+                using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+                hutName = await jsRuntime.InvokeAsync<string?>("hutInfo.getName", timeout.Token, hutId);
+            }
+            catch (Exception ex) when (ex is JSException or OperationCanceledException)
+            {
+                logger.LogError(ex, "Failed to retrieve the name for hut ID {HutId}", hutId);
+                snackbar.Add($"Der Name für die Hütte mit der ID {hutId} konnte nicht abgerufen werden.", Severity.Error);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(hutName))
+            {
+                logger.LogError("The name returned for hut ID {HutId} was empty", hutId);
+                snackbar.Add($"Der Name für die Hütte mit der ID {hutId} konnte nicht abgerufen werden.", Severity.Error);
+                return;
+            }
+
+            await configurationStorage.AddHut(tour.Id, hutId, hutName);
+            await LoadTours();
+        }
+        finally
+        {
+            _addingHut = false;
+        }
     }
 
     private async Task ExportTourConfiguration()
